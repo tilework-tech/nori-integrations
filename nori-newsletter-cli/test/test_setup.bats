@@ -167,8 +167,9 @@ INI
 
 # ── AWS_REGION validation ────────────────────────────────────────
 
-@test "exits 1 when AWS_REGION is not set" {
+@test "exits 1 when no AWS region variable is set" {
     unset AWS_REGION
+    unset AWS_DEFAULT_REGION
 
     run "$SETUP"
     [ "$status" -eq 1 ]

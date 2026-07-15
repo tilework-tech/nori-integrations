@@ -89,7 +89,38 @@ teardown() {
 
 # ── Auto-install ─────────────────────────────────────────────────
 
-@test "attempts auto-install when gam is not on PATH" {
+@test "uses the current GAMADV-XTD3 install directory after auto-install" {
+    rm "$TEST_TMPDIR/bin/gam"
+
+    # Mirror the official installer's current default target:
+    # $HOME/bin/gamadv-xtd3/gam.
+    cat > "$TEST_TMPDIR/bin/curl" <<STUB
+#!/bin/bash
+cat <<'SCRIPT'
+mkdir -p "\$HOME/bin/gamadv-xtd3"
+cat > "\$HOME/bin/gamadv-xtd3/gam" <<'BIN'
+#!/bin/bash
+case "\$1" in
+    version) if [[ "\$2" == "simple" ]]; then echo "7.46.09"; else echo "GAM 7.46.09"; fi; exit 0 ;;
+    info) echo "Google Workspace Domain: example.com"; exit 0 ;;
+esac
+exit 0
+BIN
+chmod +x "\$HOME/bin/gamadv-xtd3/gam"
+SCRIPT
+STUB
+    chmod +x "$TEST_TMPDIR/bin/curl"
+
+    export HOME="$TEST_TMPDIR/home"
+    mkdir -p "$HOME"
+    export PATH="$TEST_TMPDIR/bin:/usr/bin:/bin"
+
+    run "$SETUP"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"GAM installed successfully"* ]]
+}
+
+@test "continues to use the legacy gam7 install directory after auto-install" {
     rm "$TEST_TMPDIR/bin/gam"
 
     # Provide curl that outputs installer script content
@@ -118,7 +149,7 @@ STUB
 
     run "$SETUP"
     [ "$status" -eq 0 ]
-    [[ "$output" == *"install"* ]] || [[ "$output" == *"Install"* ]]
+    [[ "$output" == *"GAM installed successfully"* ]]
 }
 
 @test "exits 1 when gam is missing and curl is unavailable" {
