@@ -18,7 +18,7 @@ Path: @/test
 - `CAPABILITIES.md` files are saved and restored around each test so tests can safely mutate them
 
 ### Things to Know
-- Tests verify partial-failure tolerance: when a sub-package setup fails, [setup.sh](../setup.sh) should exit non-zero but `~/AGENTS.md` should still be written -- it just omits the failed CLI while listing the successful ones. Each integration ([@/nori-sprites](../nori-sprites/), [@/nori-gam](../nori-gam/), [@/nori-newsletter-cli](../nori-newsletter-cli/)) has a dedicated partial-failure test. Additional tests verify that remaining sub-packages continue running after an earlier failure and that the summary output includes FAIL/OK status per package
+- Orchestration coverage verifies partial failures across integrations and GAM's opt-in boundary: an unset or empty `GAMCFGDIR` is a successful skip, while configured GAM with missing credential files remains a setup failure. Additional tests verify that remaining sub-packages continue after an earlier failure and that `~/AGENTS.md` includes only successful integrations
 - Tests verify `bin/` directory behavior: negative tests assert that neither `bin/nori-slack` nor `bin/nori-broker` are produced -- these CLIs are delivered via the broker bootstrap bundle, not this toolshed
 - Tests verify `~/AGENTS.md` references the [@/skills/nori-integrations-toolshed](../skills/nori-integrations-toolshed/) skill for detailed CLI usage guidance
 - Tests verify idempotency: running [setup.sh](../setup.sh) twice overwrites `~/AGENTS.md` rather than appending or failing

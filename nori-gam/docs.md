@@ -16,7 +16,7 @@ Path: @/nori-gam
 | Workspace CLI | Workspace APIs (Drive, Gmail, Calendar) | `gws` | `GOOGLE_WORKSPACE_CLI_CREDENTIALS_FILE` env var | broker base bootstrap bundle |
 | nori-gam | Admin SDK (users, groups, devices, domains) | `gam` | `GAMCFGDIR` env var pointing to a directory of credential files | this toolshed |
 
-- The broker's config-builder is responsible for writing `GAMCFGDIR` and populating the credential files; this package only validates them
+- The root setup invokes `nori-gam` only when `GAMCFGDIR` is non-empty. Provisioning or the operator must set `GAMCFGDIR` and populate its credential files before opting in. Once configured, validation remains strict: missing credential files fail setup
 
 ### Core Implementation
 - [setup.sh](setup.sh) runs a sequential validation chain with auto-installation capability:
@@ -28,7 +28,7 @@ Path: @/nori-gam
 | 2 | Smoke test failed (API call unsuccessful) |
 
 - The validation sequence:
-  1. Checks `gam` is on PATH -- if missing, auto-installs via the official GAMADV-XTD3 installer script and adds `~/bin/gam7` to PATH
+  1. Locates `gam` on PATH. If unavailable, auto-installs GAMADV-XTD3, then recognizes either the official `$HOME/bin/gamadv-xtd3` install directory or the legacy `$HOME/bin/gam7` directory and adds the discovered directory to PATH
   2. Checks `GAMCFGDIR` env var is set
   3. Validates three credential files exist in `$GAMCFGDIR`: `oauth2service.json`, `oauth2.txt`, `client_secrets.json`
   4. Optionally runs `gam info domain` as a smoke test when `--smoke-test` flag is passed
@@ -38,6 +38,7 @@ Path: @/nori-gam
 ### Things to Know
 - GAM7 uses a directory-based credential layout (`GAMCFGDIR`) rather than a single credential file, requiring three separate files for service account key, OAuth credentials, and GCP project config
 - The auto-installer downloads from GitHub (`taers232c/GAMADV-XTD3`) and requires `curl`; if `curl` is unavailable and `gam` is not on PATH, setup fails with exit 1
+- Auto-installation supports the official `$HOME/bin/gamadv-xtd3` location and the legacy `$HOME/bin/gam7` location
 - The `--smoke-test` flag makes a real API call (`gam info domain`), which requires Admin SDK API enabled, domain-wide delegation, and authorized scopes in the Workspace Admin Console
 
 Created and maintained by Nori.

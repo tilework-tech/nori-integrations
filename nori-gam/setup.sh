@@ -41,16 +41,20 @@ if ! command -v gam &>/dev/null; then
         exit 1
     fi
 
-    # The installer places gam at ~/bin/gam7/gam — add to PATH
-    if [[ -d "$HOME/bin/gam7" ]]; then
-        export PATH="$HOME/bin/gam7:$PATH"
-    fi
+    # The current installer uses gamadv-xtd3; retain the former gam7 layout
+    # so existing installations remain usable.
+    for gam_dir in "$HOME/bin/gamadv-xtd3" "$HOME/bin/gam7"; do
+        if [[ -x "$gam_dir/gam" ]]; then
+            export PATH="$gam_dir:$PATH"
+            break
+        fi
+    done
 
     if ! command -v gam &>/dev/null; then
         echo "ERROR: Installation completed but gam is still not on PATH." >&2
         echo "" >&2
-        echo "Add the GAM directory to your PATH:" >&2
-        echo "  export PATH=\"\$HOME/bin/gam7:\$PATH\"" >&2
+        echo "Add a known GAM directory to your PATH:" >&2
+        echo "  export PATH=\"\$HOME/bin/gamadv-xtd3:\$HOME/bin/gam7:\$PATH\"" >&2
         echo "Source: $SCRIPT_SOURCE" >&2
         exit 1
     fi

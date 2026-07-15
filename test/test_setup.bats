@@ -103,15 +103,36 @@ teardown() {
 # ── Partial failure tolerance ─────────────────────────────────────
 
 @test "exits non-zero but writes AGENTS.md when nori-gam fails" {
-    # Remove gam binary and GAMCFGDIR to trigger setup failure
-    rm "$TEST_TMPDIR/bin/gam"
-    unset GAMCFGDIR
+    # A configured GAM integration remains strict when credentials are invalid.
+    rm "$GAMCFGDIR/oauth2service.json"
 
     run "$SETUP"
     [ "$status" -ne 0 ]
     [ -f "$HOME/AGENTS.md" ]
     grep -q "sprite" "$HOME/AGENTS.md"
     ! grep -q "gam" "$HOME/AGENTS.md"
+}
+
+@test "skips nori-gam without failing when GAMCFGDIR is unset" {
+    unset GAMCFGDIR
+
+    run "$SETUP"
+    [ "$status" -eq 0 ]
+    [ -f "$HOME/AGENTS.md" ]
+    grep -q "sprite" "$HOME/AGENTS.md"
+    grep -q "nori-newsletter" "$HOME/AGENTS.md"
+    ! grep -q "gam" "$HOME/AGENTS.md"
+    [[ "$output" == *"nori-gam"*"SKIP"* ]]
+}
+
+@test "skips nori-gam without failing when GAMCFGDIR is empty" {
+    GAMCFGDIR=""
+    export GAMCFGDIR
+
+    run "$SETUP"
+    [ "$status" -eq 0 ]
+    ! grep -q "gam" "$HOME/AGENTS.md"
+    [[ "$output" == *"nori-gam"*"SKIP"* ]]
 }
 
 @test "exits non-zero but writes AGENTS.md when nori-sprites fails" {

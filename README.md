@@ -8,7 +8,7 @@ Each package in this monorepo is a setup/verification layer around an existing a
 
 | CLI           | Description                                                          |
 |---------------|----------------------------------------------------------------------|
-| `gam`         | Google Admin (GAMADV-XTD3) — user/group/device management            |
+| `gam`         | Google Workspace administration through GAM (opt-in via `GAMCFGDIR`) |
 | `sprite`      | Inter-sprite communication on Fly.io                                 |
 | `nori-newsletter` | Newsletter management via AWS SES — contacts, sends, CSV import  |
 
@@ -21,7 +21,7 @@ Each subdirectory has a `CAPABILITIES.md` listing what the tool can do and a `do
 export PATH="$PWD/bin:$PATH"
 ```
 
-`setup.sh` verifies each integration's prerequisites and writes `~/AGENTS.md` listing every successfully-set-up CLI with its capabilities. Partial failures are tolerated: if one package fails, the rest still set up and `~/AGENTS.md` reflects only what succeeded.
+`setup.sh` verifies each integration's prerequisites before installation. GAM is opt-in: when `GAMCFGDIR` is unset or empty, setup records `nori-gam` as skipped, omits it from `~/AGENTS.md`, and still succeeds. Once `GAMCFGDIR` is configured, GAM setup is strict; missing credential files fail that integration. Other integration failures are tolerated long enough for the remaining packages to run, but any failure makes the overall setup command exit unsuccessfully. `~/AGENTS.md` reflects only integrations that completed successfully.
 
 ## Usage modes
 

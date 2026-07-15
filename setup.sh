@@ -29,12 +29,19 @@ fi
 
 # 2. nori-gam: run setup script to verify/install gam
 echo "Setting up nori-gam..." >&2
-if bash "$SCRIPT_DIR/nori-gam/setup.sh" >&2; then
-    GAM_OK=true
-else
+if [[ -z "${GAMCFGDIR:-}" ]]; then
     GAM_OK=false
-    FAILURES=$((FAILURES + 1))
-    echo "nori-gam setup failed." >&2
+    GAM_SKIPPED=true
+    echo "Skipping nori-gam: GAMCFGDIR is not configured." >&2
+else
+    GAM_SKIPPED=false
+    if bash "$SCRIPT_DIR/nori-gam/setup.sh" >&2; then
+        GAM_OK=true
+    else
+        GAM_OK=false
+        FAILURES=$((FAILURES + 1))
+        echo "nori-gam setup failed." >&2
+    fi
 fi
 
 # 3. nori-newsletter-cli: run setup script to verify/install nori-newsletter
@@ -77,7 +84,11 @@ emit_tool() {
 echo "" >&2
 echo "Setup summary:" >&2
 [[ "$SPRITES_OK" == true ]] && echo "  nori-sprites:         OK" >&2 || echo "  nori-sprites:         FAIL" >&2
-[[ "$GAM_OK" == true ]] && echo "  nori-gam:             OK" >&2 || echo "  nori-gam:             FAIL" >&2
+if [[ "$GAM_SKIPPED" == true ]]; then
+    echo "  nori-gam:             SKIP" >&2
+else
+    [[ "$GAM_OK" == true ]] && echo "  nori-gam:             OK" >&2 || echo "  nori-gam:             FAIL" >&2
+fi
 [[ "$NEWSLETTER_OK" == true ]] && echo "  nori-newsletter-cli:  OK" >&2 || echo "  nori-newsletter-cli:  FAIL" >&2
 
 if [[ "$FAILURES" -gt 0 ]]; then
